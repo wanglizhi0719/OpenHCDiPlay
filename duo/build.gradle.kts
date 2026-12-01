@@ -35,13 +35,22 @@ android {
         applicationId = "io.github.openhcdiplay"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 6
-        versionName = "0.2.4-bootdiag"
+        versionCode = 8
+        versionName = "0.2.6-fix-so"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+    }
+
+    // 进程启动卡死修复：上游 DiPlay 的 native 库（speex/i2c/热点射频）在 APK 内未做 4KB 页对齐，
+    // 但 AGP 默认 extractNativeLibs=false 要求页对齐——Android 12+ 车机加载 so 时直接崩，
+    // 表现为点开卡在启动画面。强制解压 so 到应用私有目录，绕开对齐要求。
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
 
