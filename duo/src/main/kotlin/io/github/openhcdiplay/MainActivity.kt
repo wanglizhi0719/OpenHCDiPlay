@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -54,16 +55,28 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        registerReceiver(
-            usbReceiver,
-            IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED),
-            RECEIVER_NOT_EXPORTED,
-        )
-        // 已插着的设备也在启动时扫一遍。
-        val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
-        usbManager.deviceList.values.forEach { routeDevice(it) }
+        CrashTrap.install(applicationContext)
+        try {
+            // 安卓 13 起要求显式声明接收范围；老版本车机传这个 flag 可能不认，按版本分开注册。
+            val filter = IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED)
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(usbReceiver, filter)
+            }
+            // 已插着的设备也在启动时扫一遍。
+            val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+            usbManager.deviceList.values.forEach { routeDevice(it) }
 
-        setContent { DuoHome() }
+            setContent { DuoHome() }
+        } catch (t: Throwable) {
+            CrashTrap.report(t)
+            val intent = android.content.Intent(this, ErrorActivity::class.java)
+                .putExtra(ErrorActivity.EXTRA_MESSAGE, "主界面启动失败：${t.javaClass.name}\n${t.message}\n\n${CrashTrap.lastTrace}")
+            startActivity(intent)
+            finish()
+        }
     }
 
     /** 按 VID / iAP2 接口特征分流到对应协议链路。 */
