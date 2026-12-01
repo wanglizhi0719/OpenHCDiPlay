@@ -25,7 +25,7 @@ patches/         对 vendor 构建脚本的最小适配（AGP9 / SDK36）
 ./gradlew :core:session:test     # OpenHC 协议核心回归测试（纯 JVM）
 ```
 
-依赖 Android SDK（platform 36 + build-tools 37 + NDK 28.2，DiPlay 含 native 模块）。
+依赖 Android SDK（platform 37 (android-37.0) + build-tools 37 + NDK 28.2，DiPlay 含 native 模块）。
 `local.properties` 指向 SDK 路径。Gradle 9.5 + AGP 9.3 + Kotlin 2.2.10，
 版本目录统一在 `gradle/merged.versions.toml`（两边上游 alias 的并集，冲突取高）。
 
