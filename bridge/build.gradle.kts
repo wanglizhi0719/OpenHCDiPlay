@@ -20,7 +20,8 @@ android {
 
 dependencies {
     // 上游协议模块：编译级集成（vendor 零修改，靠这里的适配层对接）。
-    api(project(":platform"))            // OpenHC 安卓适配层（api 传递 core:session 及协议核心）
+    api(project(":platform"))            // OpenHC 安卓适配层
+    api(project(":core:session"))        // OpenHC 会话编排（ReceiverSession / WirelessReceiverSession）
     api(project(":shared"))              // DiPlay 协议栈（iap2/airplay/mfi/orchestration）
 
     implementation(libs.kotlinx.coroutines.core)

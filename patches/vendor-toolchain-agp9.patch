@@ -1,44 +1,32 @@
 diff --git a/vendor/diplay/common/build.gradle.kts b/vendor/diplay/common/build.gradle.kts
-index e99da93..d7bfcf0 100644
+index d7bfcf0..e99da93 100644
 --- a/vendor/diplay/common/build.gradle.kts
 +++ b/vendor/diplay/common/build.gradle.kts
 @@ -6,7 +6,7 @@ plugins {
  android {
      namespace = "com.shilapi.xcertplay.host"
      compileSdk {
--        version = release(37)
-+        version = release(36)
+-        version = release(36)
++        version = release(37)
      }
  
      defaultConfig {
 diff --git a/vendor/diplay/shared/build.gradle b/vendor/diplay/shared/build.gradle
-index 5f85dc7..7049748 100644
+index 7049748..5f85dc7 100644
 --- a/vendor/diplay/shared/build.gradle
 +++ b/vendor/diplay/shared/build.gradle
 @@ -3,12 +3,12 @@ plugins {
  }
  android {
      namespace = 'com.shilapi.xcertplay.shared'
--    compileSdk = 37
-+    compileSdk = 36
+-    compileSdk = 36
++    compileSdk = 37
  
      defaultConfig {
          minSdk = 24
          consumerProguardFiles 'ambient-consumer-rules.pro'
--        targetSdk = 37
-+        targetSdk = 36
+-        targetSdk = 36
++        targetSdk = 37
  
          ndk {
              abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'
-diff --git a/vendor/openhc/platform/build.gradle.kts b/vendor/openhc/platform/build.gradle.kts
-index be17dc4..9948dc3 100644
---- a/vendor/openhc/platform/build.gradle.kts
-+++ b/vendor/openhc/platform/build.gradle.kts
-@@ -1,7 +1,6 @@
- // 安卓适配层：把协议核心需要的「字节进出」接到安卓的 USB、网络、编解码、蓝牙、WiFi 上。
- plugins {
-     alias(libs.plugins.android.library)
--    alias(libs.plugins.kotlin.android)
- }
- 
- android {

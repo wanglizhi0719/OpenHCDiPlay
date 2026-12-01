@@ -2,7 +2,7 @@
 # 合并自 vendor/openhc 与 vendor/diplay 两边的 libs.versions.toml，冲突项取高版本。
 # 上游更新后由 scripts/merge-catalogs.sh 重新生成，手工调整请基于合并结果。
 [versions]
-compileSdk = "36"          # android-37 无正式 platform 包，统一 36（DiPlay 写死 37 的地方已 patch）
+compileSdk = "37"          # platforms;android-37.0（AGP release(37) 映射）
 targetSdk = "36"           # OpenHC 上游值；壳 APK 用 36
 minSdk = "24"              # max(OpenHC 23, DiPlay 24)
 agp = "9.3.0"              # 统一到 DiPlay 的 AGP 9（内置 Kotlin）
