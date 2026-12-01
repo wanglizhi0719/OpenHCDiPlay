@@ -1,17 +1,20 @@
 package duo.bridge
 
+import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * 桥接层注册表：壳首页唯一的数据源。
  * 持有两条链路的 backend 与独占锁，并把 USB 插拔事件路由到对应 backend。
  */
-class BridgeRegistry {
+class BridgeRegistry(context: Context) {
+
+    private val appContext = context.applicationContext
 
     val mutex = SessionMutex()
 
-    val hicar: HicarBackend = HicarBackend(mutex)
-    val carplay: CarplayBackend = CarplayBackend(mutex)
+    val hicar: HicarBackend = HicarBackend(mutex, appContext)
+    val carplay: CarplayBackend = CarplayBackend(mutex, appContext)
 
     fun backend(id: BackendId): ProtocolBackend = when (id) {
         BackendId.HICAR -> hicar

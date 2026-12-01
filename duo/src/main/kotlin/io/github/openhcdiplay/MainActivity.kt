@@ -40,7 +40,7 @@ import duo.bridge.UsbRouter
  */
 class MainActivity : ComponentActivity() {
 
-    private val registry = BridgeRegistry()
+    private val registry = BridgeRegistry(this)
 
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -97,14 +97,18 @@ class MainActivity : ComponentActivity() {
                     id = BackendId.HICAR,
                     phone = BackendId.HICAR.phone,
                     state = hicarState,
-                    onConnect = { registry.hicar.start(ConnectMode.WIRED) },
+                    qr = registry.hicar.qrText.collectAsState().value,
+                    onConnectWired = { registry.hicar.start(ConnectMode.WIRED) },
+                    onConnectWireless = { registry.hicar.start(ConnectMode.WIRELESS) },
                     onStop = { registry.hicar.stop() },
                 )
                 BackendCard(
                     id = BackendId.CARPLAY,
                     phone = BackendId.CARPLAY.phone,
                     state = carplayState,
-                    onConnect = { registry.carplay.start(ConnectMode.WIRED) },
+                    qr = null,
+                    onConnectWired = { registry.carplay.start(ConnectMode.WIRED) },
+                    onConnectWireless = { registry.carplay.start(ConnectMode.WIRELESS) },
                     onStop = { registry.carplay.stop() },
                 )
 
@@ -122,7 +126,9 @@ private fun BackendCard(
     id: BackendId,
     phone: String,
     state: BackendState,
-    onConnect: () -> Unit,
+    qr: String?,
+    onConnectWired: () -> Unit,
+    onConnectWireless: () -> Unit,
     onStop: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -139,8 +145,16 @@ private fun BackendCard(
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (qr != null && state is BackendState.Discovering || qr != null && state is BackendState.Connecting) {
+                Text(
+                    "请用手机「智慧生活/HiCar」扫码（首页二维码）连接，连接码见状态行；扫码功能需在手机上打开 HiCar 扫一扫",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(qr.take(120) + if (qr.length > 120) "…" else "", style = MaterialTheme.typography.bodySmall)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.TextButton(onClick = onConnect) { Text("连接（有线）") }
+                androidx.compose.material3.TextButton(onClick = onConnectWired) { Text("连接（有线）") }
+                androidx.compose.material3.TextButton(onClick = onConnectWireless) { Text("连接（无线）") }
                 androidx.compose.material3.TextButton(onClick = onStop) { Text("停止") }
             }
         }

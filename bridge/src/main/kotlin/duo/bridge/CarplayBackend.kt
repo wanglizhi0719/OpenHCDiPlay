@@ -13,7 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
  * 上游编排依赖 common 模块的设置存储（com.shilapi.xcertplay.settings），
  * 桥接层在 P2 阶段把设置注入改为统一存储的命名空间视图。
  */
-class CarplayBackend(private val mutex: SessionMutex) : ProtocolBackend {
+class CarplayBackend(
+    private val mutex: SessionMutex,
+    private val appContext: android.content.Context,
+) : ProtocolBackend {
 
     private val _state = MutableStateFlow<BackendState>(BackendState.Idle)
     override val state: StateFlow<BackendState> = _state

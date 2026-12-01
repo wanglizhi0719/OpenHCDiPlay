@@ -1,8 +1,31 @@
 // OpenHCDiPlay 统一壳 APK：一个应用同时接住华为手机（HiCar）与 iPhone（CarPlay）。
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// 连接参数（openhc-identity.json，格式见 vendor/openhc/docs/identity.example.json）：不进仓库。
+// 环境变量 OPENHC_IDENTITY_DIR 优先，其次 local.properties 的 openhc.identity.dir；都没有就不打包，
+// 装上后 HiCar 无线连接会明确提示缺少（与上游 OpenHC 行为一致）。
+val identityFileName = "openhc-identity.json"
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val identityDir: File? = (
+    providers.environmentVariable("OPENHC_IDENTITY_DIR").orNull
+        ?: localProps.getProperty("openhc.identity.dir")
+    )
+    ?.takeIf { it.isNotBlank() }
+    ?.let { file(it) }
+    ?.also { dir ->
+        val names = dir.listFiles()?.map { it.name }?.sorted()
+        require(names == listOf(identityFileName)) {
+            "连接参数目录 $dir 里必须只有 $identityFileName（实际：$names）"
+        }
+    }
 
 android {
     namespace = "io.github.openhcdiplay"
@@ -12,8 +35,8 @@ android {
         applicationId = "io.github.openhcdiplay"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0-duo"
+        versionCode = 2
+        versionName = "0.2.0-duo"
     }
 
     buildTypes {
@@ -29,6 +52,14 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    sourceSets {
+        getByName("main") {
+            if (identityDir != null) {
+                assets.srcDir(identityDir)
+            }
+        }
     }
 }
 
