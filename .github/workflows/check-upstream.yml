@@ -1,0 +1,100 @@
+name: check-upstream
+
+# 每日巡检两个上游的新 release；有新版 → 更新 vendor → 构建 → 自动发预发布版。
+# 上游发版后 24 小时内即可产出对应的 OpenHCDiPlay 合并版。
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 每日 03:00 UTC（北京时间 11:00）
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      openhc_ref: ${{ steps.diff.outputs.openhc_ref }}
+      diplay_ref: ${{ steps.diff.outputs.diplay_ref }}
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 读取上游最新 release
+        id: upstream
+        run: |
+          OPENHC=$(curl -sfL -H "Authorization: Bearer ${{ github.token }}" \
+            https://api.github.com/repos/GGBondLab/OpenHC/releases/latest \
+            | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
+          DIPLAY=$(curl -sfL -H "Authorization: Bearer ${{ github.token }}" \
+            https://api.github.com/repos/shihabal3amri/DiPlay/releases/latest \
+            | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
+          echo "openhc=$OPENHC diplay=$DIPLAY"
+          echo "openhc=$OPENHC" >> "$GITHUB_OUTPUT"
+          echo "diplay=$DIPLAY" >> "$GITHUB_OUTPUT"
+
+      - name: 与本地记录比对
+        id: diff
+        run: |
+          O_NEW="${{ steps.upstream.outputs.openhc }}"
+          D_NEW="${{ steps.upstream.outputs.diplay }}"
+          O_OLD=$(cat .upstream-versions 2>/dev/null | grep '^openhc=' | cut -d= -f2 || echo none)
+          D_OLD=$(cat .upstream-versions 2>/dev/null | grep '^diplay=' | cut -d= -f2 || echo none)
+          CHANGED=no
+          [ "$O_NEW" != "$O_OLD" ] && CHANGED=yes
+          [ "$D_NEW" != "$D_OLD" ] && CHANGED=yes
+          echo "old: openhc=$O_OLD diplay=$D_OLD → changed=$CHANGED"
+          echo "openhc_ref=$O_NEW" >> "$GITHUB_OUTPUT"
+          echo "diplay_ref=$D_NEW" >> "$GITHUB_OUTPUT"
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.changed == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 更新 vendor 到上游最新版
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x scripts/update-upstream.sh
+          OPENHC_REF=${{ needs.check.outputs.openhc_ref }} \
+          DIPLAY_REF=${{ needs.check.outputs.diplay_ref }} \
+          ./scripts/update-upstream.sh all
+
+      - name: 构建合并 APK
+        run: |
+          gradle wrapper --gradle-version 9.5.0 || true
+          ./gradlew :duo:assembleDebug :duo:assembleRelease --no-daemon
+
+      - name: 记录版本
+        run: |
+          printf "openhc=%s\ndiplay=%s\n" \
+            "${{ needs.check.outputs.openhc_ref }}" \
+            "${{ needs.check.outputs.diplay_ref }}" > .upstream-versions
+          git add .upstream-versions
+          git -c user.name=duo-bot -c user.email=bot@openhcdiplay.local \
+            commit -m "ci: 上游更新 openhc=${{ needs.check.outputs.openhc_ref }} diplay=${{ needs.check.outputs.diplay_ref }}"
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check.outputs.openhc_ref }}-d${{ needs.check.outputs.diplay_ref }}-duo
+          name: "OpenHCDiPlay（openhc ${{ needs.check.outputs.openhc_ref }} / diplay ${{ needs.check.outputs.diplay_ref }}）"
+          prerelease: true
+          files: |
+            duo/build/outputs/apk/debug/*.apk
+            duo/build/outputs/apk/release/*.apk
+
+      - name: 推送
+        run: git push

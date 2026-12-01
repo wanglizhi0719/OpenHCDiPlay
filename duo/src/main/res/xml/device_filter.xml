@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- USB 设备过滤：系统级「插线直达」入口。
+     vendor-id 是十进制：Apple 0x05AC = 1452，Huawei 0x12D1 = 4817。
+     识别逻辑的主体在 duo.bridge.UsbRouter，这里只负责把插线事件送进应用。 -->
+<resources>
+    <usb-device vendor-id="1452" />
+    <usb-device vendor-id="4817" />
+</resources>

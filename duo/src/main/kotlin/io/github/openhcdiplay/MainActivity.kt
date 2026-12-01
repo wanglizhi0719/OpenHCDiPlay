@@ -1,0 +1,148 @@
+package io.github.openhcdiplay
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbConstants
+import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import duo.bridge.BackendId
+import duo.bridge.BackendState
+import duo.bridge.BridgeRegistry
+import duo.bridge.ConnectMode
+import duo.bridge.UsbRouter
+
+/**
+ * OpenHCDiPlay 统一首页。
+ * P0 骨架：协议卡片 + USB 分流 + 会话独占状态展示；
+ * P2 在此把「连接」按钮接到 bridge 的真实会话编排上。
+ */
+class MainActivity : ComponentActivity() {
+
+    private val registry = BridgeRegistry()
+
+    private val usbReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
+                @Suppress("DEPRECATION")
+                val device: UsbDevice? = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+                device?.let { routeDevice(it) }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        registerReceiver(
+            usbReceiver,
+            IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED),
+            RECEIVER_NOT_EXPORTED,
+        )
+        // 已插着的设备也在启动时扫一遍。
+        val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        usbManager.deviceList.values.forEach { routeDevice(it) }
+
+        setContent { DuoHome() }
+    }
+
+    /** 按 VID / iAP2 接口特征分流到对应协议链路。 */
+    private fun routeDevice(device: UsbDevice) {
+        val hasIap2 = (0 until device.interfaceCount).any {
+            device.getInterface(it).interfaceClass == UsbConstants.USB_CLASS_VENDOR_SPEC
+        }
+        registry.onUsbAttached(device.vendorId, hasIap2)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun DuoHome() {
+        val hicarState by registry.hicar.state.collectAsState()
+        val carplayState by registry.carplay.state.collectAsState()
+        val usbHint by registry.usbHint.collectAsState()
+
+        Scaffold(
+            topBar = { TopAppBar(title = { Text("OpenHCDiPlay") }) },
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(usbHint, style = MaterialTheme.typography.bodyMedium)
+
+                BackendCard(
+                    id = BackendId.HICAR,
+                    phone = BackendId.HICAR.phone,
+                    state = hicarState,
+                    onConnect = { registry.hicar.start(ConnectMode.WIRED) },
+                    onStop = { registry.hicar.stop() },
+                )
+                BackendCard(
+                    id = BackendId.CARPLAY,
+                    phone = BackendId.CARPLAY.phone,
+                    state = carplayState,
+                    onConnect = { registry.carplay.start(ConnectMode.WIRED) },
+                    onStop = { registry.carplay.stop() },
+                )
+
+                Text(
+                    "占用通道：" + (registry.mutex.current?.label ?: "空闲"),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackendCard(
+    id: BackendId,
+    phone: String,
+    state: BackendState,
+    onConnect: () -> Unit,
+    onStop: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(id.label, style = MaterialTheme.typography.titleMedium)
+            Text("适用手机：$phone", style = MaterialTheme.typography.bodySmall)
+            Text(
+                when (state) {
+                    is BackendState.Idle -> "空闲"
+                    is BackendState.Discovering -> "发现手机中……"
+                    is BackendState.Connecting -> "连接中：${state.detail}"
+                    is BackendState.Projecting -> "投屏中：${state.detail}"
+                    is BackendState.Error -> state.message
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.TextButton(onClick = onConnect) { Text("连接（有线）") }
+                androidx.compose.material3.TextButton(onClick = onStop) { Text("停止") }
+            }
+        }
+    }
+}
