@@ -55,9 +55,35 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        CrashTrap.install(applicationContext)
+        // 启动自检：先用纯 View 立即出首帧（赶走系统启动画面），分步显示进度；
+        // 全部通过后再切 Compose 主界面。卡在哪一步、日志里都有。
+        val boot = BootLog(this)
+        val status = android.widget.TextView(this).apply {
+            textSize = 15f
+            setPadding(40, 60, 40, 40)
+            text = "OpenHCDiPlay 启动自检\n\n"
+        }
+        setContentView(android.widget.ScrollView(this).apply { addView(status) })
+
+        fun step(msg: String) {
+            boot.log(msg)
+            status.append("✓ $msg\n")
+        }
+        fun showError(title: String, t: Throwable) {
+            boot.log("失败：$title ${t.javaClass.name}: ${t.message}")
+            CrashTrap.report(t)
+            startActivity(
+                android.content.Intent(this, ErrorActivity::class.java)
+                    .putExtra(ErrorActivity.EXTRA_MESSAGE, "$title：${t.javaClass.name}\n${t.message}\n\n${CrashTrap.trace(t)}"),
+            )
+            finish()
+        }
+
         try {
-            // 安卓 13 起要求显式声明接收范围；老版本车机传这个 flag 可能不认，按版本分开注册。
+            step("① 进程已启动（安卓 ${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}）")
+            CrashTrap.install(applicationContext)
+            step("② 崩溃捕获已装")
+
             val filter = IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             if (Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)
@@ -65,17 +91,25 @@ class MainActivity : ComponentActivity() {
                 @Suppress("UnspecifiedRegisterReceiverFlag")
                 registerReceiver(usbReceiver, filter)
             }
-            // 已插着的设备也在启动时扫一遍。
-            val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
-            usbManager.deviceList.values.forEach { routeDevice(it) }
+            step("③ USB 广播已注册")
 
-            setContent { DuoHome() }
+            val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+            val devices = usbManager.deviceList
+            step("④ USB 扫描完成：${devices.size} 台设备")
+            devices.values.forEach { routeDevice(it) }
+            step("⑤ USB 分流完成")
+
+            step("⑥ 正在切换主界面……")
+            status.post {
+                try {
+                    setContent { DuoHome() }
+                    boot.log("⑦ Compose 主界面已设置")
+                } catch (t: Throwable) {
+                    showError("主界面渲染失败", t)
+                }
+            }
         } catch (t: Throwable) {
-            CrashTrap.report(t)
-            val intent = android.content.Intent(this, ErrorActivity::class.java)
-                .putExtra(ErrorActivity.EXTRA_MESSAGE, "主界面启动失败：${t.javaClass.name}\n${t.message}\n\n${CrashTrap.lastTrace}")
-            startActivity(intent)
-            finish()
+            showError("启动失败", t)
         }
     }
 

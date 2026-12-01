@@ -35,8 +35,8 @@ android {
         applicationId = "io.github.openhcdiplay"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 5
-        versionName = "0.2.3-icon"
+        versionCode = 6
+        versionName = "0.2.4-bootdiag"
     }
 
     buildTypes {
