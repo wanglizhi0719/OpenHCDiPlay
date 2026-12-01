@@ -1,3 +1,129 @@
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+deleted file mode 100644
+index 9764d2a..0000000
+--- a/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@mipmap/ic_launcher_background"/>
+-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+-    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+-</adaptive-icon>
+\ No newline at end of file
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml b/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+deleted file mode 100644
+index 9764d2a..0000000
+--- a/vendor/diplay/shared/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@mipmap/ic_launcher_background"/>
+-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+-    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+-</adaptive-icon>
+\ No newline at end of file
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher.webp b/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher.webp
+deleted file mode 100644
+index 218fd9c..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_background.webp b/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_background.webp
+deleted file mode 100644
+index cf3f376..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_background.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp b/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp
+deleted file mode 100644
+index ed67999..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp b/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp
+deleted file mode 100644
+index 64fee0f..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_round.webp b/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_round.webp
+deleted file mode 100644
+index daac315..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-hdpi/ic_launcher_round.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher.webp b/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher.webp
+deleted file mode 100644
+index 4d25ca2..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_background.webp b/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_background.webp
+deleted file mode 100644
+index c578340..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_background.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp b/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp
+deleted file mode 100644
+index 3376dc7..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_monochrome.webp b/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_monochrome.webp
+deleted file mode 100644
+index f40b4b6..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_monochrome.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_round.webp b/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_round.webp
+deleted file mode 100644
+index 283a60f..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-mdpi/ic_launcher_round.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher.webp b/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher.webp
+deleted file mode 100644
+index cfc04b6..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_background.webp b/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_background.webp
+deleted file mode 100644
+index f41c80b..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_background.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp b/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp
+deleted file mode 100644
+index dc9bff0..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.webp b/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.webp
+deleted file mode 100644
+index b99acd4..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_round.webp b/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_round.webp
+deleted file mode 100644
+index ab28d95..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xhdpi/ic_launcher_round.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher.webp b/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher.webp
+deleted file mode 100644
+index 67b3302..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_background.webp b/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_background.webp
+deleted file mode 100644
+index 24e8fd7..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_background.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp b/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp
+deleted file mode 100644
+index d571075..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.webp b/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.webp
+deleted file mode 100644
+index 5641722..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp b/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp
+deleted file mode 100644
+index 40dbf4d..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher.webp b/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher.webp
+deleted file mode 100644
+index 83a3cec..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp b/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp
+deleted file mode 100644
+index 0458418..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp b/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp
+deleted file mode 100644
+index a1e28ab..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.webp b/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.webp
+deleted file mode 100644
+index a3b1449..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.webp and /dev/null differ
+diff --git a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp b/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp
+deleted file mode 100644
+index 15c0868..0000000
+Binary files a/vendor/diplay/shared/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp and /dev/null differ
 diff --git a/vendor/openhc/platform/build.gradle.kts b/vendor/openhc/platform/build.gradle.kts
 index be17dc4..9948dc3 100644
 --- a/vendor/openhc/platform/build.gradle.kts
